@@ -314,7 +314,7 @@ export default function FragranceCatalog({
       <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 pb-3 border-b border-[#C9A66B]/30">
         <div>
           <h2 className="font-serif text-3xl md:text-[36px] text-[#C9A66B] font-bold uppercase tracking-wide">
-            {activeCollectionName || (selectedGender && selectedGender !== 'All' ? `${selectedGender} Fragrances` : 'All Fragrances')}
+            {activeCollectionName || (selectedGender && selectedGender !== 'All' ? `${selectedGender} Fragrances` : 'All GOODS')}
           </h2>
           <p className="text-[#8C7A5B] text-xs font-sans tracking-[0.1em] uppercase mt-2">
             Showing {products.length} of {totalProducts} creations

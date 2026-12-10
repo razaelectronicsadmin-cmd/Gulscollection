@@ -67,10 +67,10 @@ export default function VideoBentoGrid() {
         {/* Section Header */}
         <div className="flex flex-col items-center text-center mb-6 md:mb-8">
           <span className="text-[11px] uppercase tracking-[0.25em] font-bold text-[#C9A66B] mb-2">
-            Behind the Craft
+            GOLDEN RULES
           </span>
           <h2 className="text-2xl md:text-4xl font-serif text-[#183629] font-bold uppercase tracking-wide">
-            The Art of Perfumery
+            DECADES BY GUL'S
           </h2>
         </div>
 

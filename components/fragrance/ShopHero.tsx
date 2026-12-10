@@ -42,14 +42,14 @@ export default function ShopHero({ signatureEditions, activeCategory, department
     switch (department) {
       case 'Leather':
         return {
-          tag: 'Artisan Leather Atelier',
-          title: 'The Leather Collection',
+          tag: 'HERITAGE CRAFTZONE',
+          title: 'LEATHER EMPIRE',
           subtitle: 'Handcrafted from full-grain vegetable-tanned leather. Timeless wallets, executive briefcases, travel duffles, and durable accessories built to last a lifetime.',
         };
       case 'Essentials':
         return {
           tag: 'Home & Lifestyle Sanctuary',
-          title: 'The Essentials Collection',
+          title: 'CURATED FINDS',
           subtitle: 'Hand-poured pure soy wax candles, artisanal reed diffusers, insulated drinkware, and daily grooming essentials to elevate your spaces.',
         };
       case 'All':
@@ -61,8 +61,8 @@ export default function ShopHero({ signatureEditions, activeCategory, department
       case 'Fragrance':
       default:
         return {
-          tag: 'The Fragrance House',
-          title: 'The Fragrance Collection',
+          tag: 'DECADES BY GUL&#39S',
+          title: 'SCENT EDITIONS',
           subtitle: 'Explore our artisanal repertoire of hand-formulated perfumes, masterfully blended with high-concentration oils for transcendent sillage and all-day projection.',
         };
     }

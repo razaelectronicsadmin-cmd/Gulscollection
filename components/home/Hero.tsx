@@ -50,10 +50,10 @@ const slides: Slide[] = [
     tagline: "SOY CANDLES & HOME DIFFUSERS",
     title: "The Essentials",
     subtitle: "SANCTUARY",
-    buttonText: "COMING SOON",
+    buttonText: "SHOP NOW",
     buttonLink: "#",
     image: "/images/cover-2.jpeg",
-    disabled: true, // Disable the button for Essentials category
+    disabled: false, // Disable the button for Essentials category
   },
 ];
 
@@ -62,7 +62,7 @@ const categoryCards = [
     id: "fragrance",
     title: "Fragrance",
     subtitle: "PREMIUM SCENTS FOR EVERY MOOD",
-    buttonText: "EXPLORE FRAGRANCES",
+    buttonText: "EXPLORE SCENTS",
     link: "/fragrance?department=Fragrance",
     image: "/images/cover-5.jpeg",
     alt: "Luxury Fragrance Collection",
@@ -71,21 +71,21 @@ const categoryCards = [
     id: "leather",
     title: "Leather",
     subtitle: "CLASSIC. DURABLE. TIMELESS.",
-    buttonText: "COMING SOON",
+    buttonText: "EXPLORE CRAFT",
     link: "#",
     image: "/images/cover-4.jpeg",
     alt: "Artisan Leather Goods",
-    disabled: true,
+    disabled: false,
   },
   {
     id: "essentials",
     title: "Essentials",
     subtitle: "EVERYDAY ITEMS FOR A BETTER YOU",
-    buttonText: "COMING SOON",
+    buttonText: "EXPLORE LUXURY",
     link: "#",
     image: "/images/cover-3.jpeg",
     alt: "Luxury Home & Lifestyle Essentials",
-    disabled: true,
+    disabled: false,
   },
 ];
 
