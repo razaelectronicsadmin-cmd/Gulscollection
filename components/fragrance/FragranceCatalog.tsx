@@ -1,12 +1,10 @@
-'use client';
+"use client";
 
-import { useState, useTransition, useEffect, useCallback } from 'react';
-import { useRouter, useSearchParams, usePathname } from 'next/navigation';
-import {
-  Search, X, ChevronLeft, ChevronRight, Sparkles
-} from 'lucide-react';
-import { ProductCard } from '../ui/ProductCard';
-import PremiumSelect, { SelectOption } from '@/components/ui/PremiumSelect';
+import { useState, useTransition, useEffect, useCallback } from "react";
+import { useRouter, useSearchParams, usePathname } from "next/navigation";
+import { Search, X, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
+import { ProductCard } from "../ui/ProductCard";
+import PremiumSelect, { SelectOption } from "@/components/ui/PremiumSelect";
 
 export interface CatalogProduct {
   id: number;
@@ -59,17 +57,17 @@ interface FragranceCatalogProps {
 }
 
 const GENDER_OPTIONS: SelectOption[] = [
-  { value: 'All', label: 'All Genders' },
-  { value: 'Men', label: 'Men' },
-  { value: 'Women', label: 'Women' },
-  { value: 'Unisex', label: 'Unisex' },
+  { value: "All", label: "All Genders" },
+  { value: "Men", label: "Men" },
+  { value: "Women", label: "Women" },
+  { value: "Unisex", label: "Unisex" },
 ];
 
 const SORT_OPTIONS: SelectOption[] = [
-  { value: 'Featured', label: 'Featured' },
-  { value: 'Newest', label: 'Newest' },
-  { value: 'Price: Low to High', label: 'Price: Low to High' },
-  { value: 'Price: High to Low', label: 'Price: High to Low' },
+  { value: "Featured", label: "Featured" },
+  { value: "Newest", label: "Newest" },
+  { value: "Price: Low to High", label: "Price: Low to High" },
+  { value: "Price: High to Low", label: "Price: High to Low" },
 ];
 
 export default function FragranceCatalog({
@@ -79,8 +77,8 @@ export default function FragranceCatalog({
   totalPages,
   currentPage,
   selectedCollection,
-  selectedGender = '',
-  selectedDepartment = 'Fragrance',
+  selectedGender = "",
+  selectedDepartment = "Fragrance",
   searchQuery: initialSearch,
   sortBy: initialSort,
 }: FragranceCatalogProps) {
@@ -93,13 +91,14 @@ export default function FragranceCatalog({
 
   // Build category options for PremiumSelect based on the active department
   const categoryOptions: SelectOption[] = [
-    { 
-      value: 'All', 
-      label: selectedDepartment === 'Leather' 
-        ? 'All Leather Categories' 
-        : selectedDepartment === 'Essentials' 
-        ? 'All Essentials Categories' 
-        : 'All Fragrance Categories' 
+    {
+      value: "All",
+      label:
+        selectedDepartment === "Leather"
+          ? "All Leather Categories"
+          : selectedDepartment === "Essentials"
+            ? "All Essentials Categories"
+            : "All Fragrance Categories",
     },
     ...categories.map((c) => ({
       value: c.slug,
@@ -109,97 +108,130 @@ export default function FragranceCatalog({
 
   // Update URL helper without hard page reloads
   const updateQueryParams = useCallback(
-    (updates: Record<string, string | null>) => {
-      const params = new URLSearchParams(searchParams.toString());
-      Object.entries(updates).forEach(([key, value]) => {
-        if (value === null || value === '' || value === 'All') {
-          params.delete(key);
-        } else {
-          params.set(key, value);
-        }
-      });
+  (updates: Record<string, string | null>) => {
+    const params = new URLSearchParams(searchParams.toString());
+    Object.entries(updates).forEach(([key, value]) => {
+      if (value === null || value === "" || (value === "All" && key !== "department")) {
+        params.delete(key);
+      } else {
+        params.set(key, value);
+      }
+    });
 
-      startTransition(() => {
-        router.push(`${pathname}?${params.toString()}`, { scroll: false });
-      });
-    },
-    [searchParams, pathname, router]
-  );
+    startTransition(() => {
+      router.push(`${pathname}?${params.toString()}`, { scroll: false });
+    });
+  },
+  [searchParams, pathname, router],
+);
 
   // Debounced search input
   useEffect(() => {
     const handler = setTimeout(() => {
       if (search !== initialSearch) {
-        updateQueryParams({ q: search || null, page: '1' });
+        updateQueryParams({ q: search || null, page: "1" });
       }
     }, 350);
     return () => clearTimeout(handler);
   }, [search, initialSearch, updateQueryParams]);
 
   const handleCategoryChange = (val: string) => {
-    updateQueryParams({ collection: val === 'All' ? null : val, page: '1' });
+    updateQueryParams({ collection: val === "All" ? null : val, page: "1" });
   };
 
   const handleGenderChange = (val: string) => {
-    updateQueryParams({ gender: val === 'All' ? null : val, page: '1' });
+    updateQueryParams({ gender: val === "All" ? null : val, page: "1" });
   };
 
   const handleSortChange = (val: string) => {
-    updateQueryParams({ sort: val === 'Featured' ? null : val, page: '1' });
+    updateQueryParams({ sort: val === "Featured" ? null : val, page: "1" });
   };
 
   const handleDepartmentChange = (dept: string) => {
-    updateQueryParams({ 
-      department: dept, 
-      collection: null, 
-      category: null, 
-      page: '1' 
+    updateQueryParams({
+      department: dept,
+      collection: null,
+      category: null,
+      page: "1",
     });
   };
 
+  const selectedCategoryObj = categories.find(
+    (c) => c.slug === selectedCollection,
+  );
+  const activeCollectionName = selectedCategoryObj
+    ? selectedCategoryObj.name
+    : null;
+
+  const getHeadingText = () => {
+  if (activeCollectionName) return activeCollectionName;
+
+  const dept = selectedDepartment || "Fragrance";
+  const hasGender = Boolean(selectedGender && selectedGender !== "All");
+
+  if (dept === "Fragrance") {
+    return hasGender ? `${selectedGender} Fragrances` : "ALL FRAGRANCE";
+  }
+  if (dept === "Leather") {
+    return hasGender ? `${selectedGender} Leather Goods` : "ALL GOODS";
+  }
+  if (dept === "Essentials") {
+    return hasGender ? `${selectedGender} Essentials` : "ALL ESSENTIALS";
+  }
+  if (dept === "All") {
+    return hasGender ? `${selectedGender} Goods` : "ALL GOODS";
+  }
+
+  return "ALL GOODS";
+};
+
   const handlePageChange = (newPage: number) => {
     updateQueryParams({ page: newPage.toString() });
-    const grid = document.getElementById('catalog-products-top');
-    if (grid) grid.scrollIntoView({ behavior: 'smooth' });
+    const grid = document.getElementById("catalog-products-top");
+    if (grid) grid.scrollIntoView({ behavior: "smooth" });
   };
 
   const clearAllFilters = () => {
-    setSearch('');
+    setSearch("");
     startTransition(() => {
       router.push(pathname, { scroll: false });
     });
   };
 
-  const selectedCategoryObj = categories.find((c) => c.slug === selectedCollection);
-  const activeCollectionName = selectedCategoryObj ? selectedCategoryObj.name : null;
+  
+
+
   const hasActiveFilters = Boolean(
-    (selectedCollection && selectedCollection !== 'All') ||
-    (selectedGender && selectedGender !== 'All') ||
+    (selectedCollection && selectedCollection !== "All") ||
+    (selectedGender && selectedGender !== "All") ||
     search ||
-    (initialSort && initialSort !== 'Featured')
+    (initialSort && initialSort !== "Featured"),
   );
 
   const DEPARTMENT_TABS = [
-    { id: 'Fragrance', label: 'Fragrances' },
-    { id: 'Leather', label: 'Leather Goods' },
-    { id: 'Essentials', label: 'Essentials' },
-    { id: 'All', label: 'All Items' },
+    { id: "Fragrance", label: "Fragrances" },
+    { id: "Leather", label: "Leather Goods" },
+    { id: "Essentials", label: "Essentials" },
+    { id: "All", label: "All Items" },
   ];
 
   return (
-    <section id="catalog-products-top" className="py-12 px-4 sm:px-6 md:px-12 lg:px-16 max-w-7xl mx-auto w-full">
+    <section
+      id="catalog-products-top"
+      className="py-12 px-4 sm:px-6 md:px-12 lg:px-16 max-w-7xl mx-auto w-full"
+    >
       {/* ─── Department Navigation Tabs ─────────────────────────────────── */}
       <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-10">
         {DEPARTMENT_TABS.map((tab) => {
-          const isActive = (selectedDepartment || 'Fragrance') === tab.id;
+          const isActive = (selectedDepartment || "Fragrance") === tab.id;
           return (
             <button
               key={tab.id}
               onClick={() => handleDepartmentChange(tab.id)}
               className={`px-6 py-2.5 text-xs uppercase tracking-[0.2em] font-semibold transition-all duration-300 rounded-xs cursor-pointer border ${
                 isActive
-                  ? 'bg-[#183629] text-[#F3E9D7] border-[#183629] shadow-soft-sm'
-                  : 'bg-white text-[#8C7A5B] border-[#C9A66B]/25 hover:border-[#183629] hover:text-[#183629]'
+                  ? "bg-[#183629] text-[#F3E9D7] border-[#183629] shadow-soft-sm"
+                  : "bg-white text-[#8C7A5B] border-[#C9A66B]/25 hover:border-[#183629] hover:text-[#183629]"
               }`}
             >
               {tab.label}
@@ -213,7 +245,10 @@ export default function FragranceCatalog({
         <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
           {/* Search Box */}
           <div className="md:col-span-4 relative">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8C7A5B] pointer-events-none" size={15} />
+            <Search
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8C7A5B] pointer-events-none"
+              size={15}
+            />
             <input
               type="text"
               placeholder="Search by name, category, brand, details…"
@@ -224,7 +259,7 @@ export default function FragranceCatalog({
             {search && (
               <button
                 type="button"
-                onClick={() => setSearch('')}
+                onClick={() => setSearch("")}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8C7A5B] hover:text-[#183629] cursor-pointer"
               >
                 <X size={14} />
@@ -236,7 +271,7 @@ export default function FragranceCatalog({
           <div className="md:col-span-2">
             <PremiumSelect
               options={GENDER_OPTIONS}
-              value={selectedGender || 'All'}
+              value={selectedGender || "All"}
               onChange={handleGenderChange}
               placeholder="Gender"
             />
@@ -246,7 +281,7 @@ export default function FragranceCatalog({
           <div className="md:col-span-3">
             <PremiumSelect
               options={categoryOptions}
-              value={selectedCollection || 'All'}
+              value={selectedCollection || "All"}
               onChange={handleCategoryChange}
               placeholder="Collection"
             />
@@ -256,7 +291,7 @@ export default function FragranceCatalog({
           <div className="md:col-span-3">
             <PremiumSelect
               options={SORT_OPTIONS}
-              value={initialSort || 'Featured'}
+              value={initialSort || "Featured"}
               onChange={handleSortChange}
               placeholder="Sort By"
             />
@@ -274,16 +309,24 @@ export default function FragranceCatalog({
               {activeCollectionName && (
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-[#183629] text-[11px] text-[#F3E9D7] font-sans">
                   <span>{activeCollectionName}</span>
-                  <button type="button" onClick={() => handleCategoryChange('All')} className="hover:text-[#C9A66B] cursor-pointer">
+                  <button
+                    type="button"
+                    onClick={() => handleCategoryChange("All")}
+                    className="hover:text-[#C9A66B] cursor-pointer"
+                  >
                     <X size={12} />
                   </button>
                 </span>
               )}
 
-              {selectedGender && selectedGender !== 'All' && (
+              {selectedGender && selectedGender !== "All" && (
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-[#183629] text-[11px] text-[#F3E9D7] font-sans">
                   <span>{selectedGender}</span>
-                  <button type="button" onClick={() => handleGenderChange('All')} className="hover:text-[#C9A66B] cursor-pointer">
+                  <button
+                    type="button"
+                    onClick={() => handleGenderChange("All")}
+                    className="hover:text-[#C9A66B] cursor-pointer"
+                  >
                     <X size={12} />
                   </button>
                 </span>
@@ -292,7 +335,11 @@ export default function FragranceCatalog({
               {search && (
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-[#183629] text-[11px] text-[#F3E9D7] font-sans">
                   <span>&ldquo;{search}&rdquo;</span>
-                  <button type="button" onClick={() => setSearch('')} className="hover:text-[#C9A66B] cursor-pointer">
+                  <button
+                    type="button"
+                    onClick={() => setSearch("")}
+                    className="hover:text-[#C9A66B] cursor-pointer"
+                  >
                     <X size={12} />
                   </button>
                 </span>
@@ -314,11 +361,15 @@ export default function FragranceCatalog({
       <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 pb-3 border-b border-[#C9A66B]/30">
         <div>
           <h2 className="font-serif text-3xl md:text-[36px] text-[#C9A66B] font-bold uppercase tracking-wide">
-            {activeCollectionName || (selectedGender && selectedGender !== 'All' ? `${selectedGender} Fragrances` : 'All GOODS')}
+            {getHeadingText()}
           </h2>
           <p className="text-[#8C7A5B] text-xs font-sans tracking-[0.1em] uppercase mt-2">
             Showing {products.length} of {totalProducts} creations
-            {isPending && <span className="ml-2 text-[#C9A66B] font-medium animate-pulse">Filtering…</span>}
+            {isPending && (
+              <span className="ml-2 text-[#C9A66B] font-medium animate-pulse">
+                Filtering…
+              </span>
+            )}
           </p>
         </div>
       </div>
@@ -338,9 +389,12 @@ export default function FragranceCatalog({
                 promoBadge={product.promoBadge}
                 deliveryBadge={product.deliveryBadge}
                 stockQuantity={product.stockQuantity}
-                target={product.gender || 'Unisex'}
-                description={product.description || 'A timeless fragrance crafted for elegance and presence.'}
-                imageSrc={product.imageURL || '/images/hassan-gul-bottle.png'}
+                target={product.gender || "Unisex"}
+                description={
+                  product.description ||
+                  "A timeless fragrance crafted for elegance and presence."
+                }
+                imageSrc={product.imageURL || "/images/hassan-gul-bottle.png"}
               />
             </div>
           ))}
@@ -355,7 +409,8 @@ export default function FragranceCatalog({
             No Fragrances Found
           </h3>
           <p className="text-[14px] text-[#8C7A5B] leading-relaxed font-sans mb-8 max-w-md mx-auto">
-            No fragrances found matching your current criteria. Try adjusting your filters or exploring another collection.
+            No fragrances found matching your current criteria. Try adjusting
+            your filters or exploring another collection.
           </p>
           <button
             type="button"
@@ -391,8 +446,8 @@ export default function FragranceCatalog({
                 disabled={isPending}
                 className={`w-9 h-9 text-xs font-semibold rounded-sm transition-colors cursor-pointer ${
                   currentPage === pg
-                    ? 'bg-[#183629] text-[#C9A66B] border border-[#183629]'
-                    : 'border border-[#C9A66B]/30 text-[#29251D] hover:border-[#C9A66B] hover:text-[#C9A66B]'
+                    ? "bg-[#183629] text-[#C9A66B] border border-[#183629]"
+                    : "border border-[#C9A66B]/30 text-[#29251D] hover:border-[#C9A66B] hover:text-[#C9A66B]"
                 }`}
               >
                 {pg}
@@ -400,7 +455,9 @@ export default function FragranceCatalog({
             ))}
 
             <button
-              onClick={() => handlePageChange(Math.min(totalPages, currentPage + 1))}
+              onClick={() =>
+                handlePageChange(Math.min(totalPages, currentPage + 1))
+              }
               disabled={currentPage >= totalPages || isPending}
               className="p-2 border border-[#C9A66B]/30 text-[#183629] rounded-sm hover:border-[#C9A66B] hover:text-[#C9A66B] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
               aria-label="Next Page"

@@ -118,7 +118,7 @@ export default function ContactPage() {
                     <h3 className="text-[11px] uppercase tracking-[0.2em] font-semibold text-brand-green-dark">
                       WhatsApp Concierge
                     </h3>
-                    <p className="text-[13px] text-[#8C7A5B] mt-1">+92 (300) 827-4192</p>
+                    <p className="text-[13px] text-[#8C7A5B] mt-1">+92 (330) 011-0044</p>
                     <p className="text-[11px] text-brand-gold font-medium mt-1">Available for real-time recommendations</p>
                   </div>
                 </div>

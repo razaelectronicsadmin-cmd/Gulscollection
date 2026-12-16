@@ -61,7 +61,7 @@ const categoryCards = [
   {
     id: "fragrance",
     title: "Fragrance",
-    subtitle: "PREMIUM SCENTS FOR EVERY MOOD",
+    subtitle: "WEAR YOUR ERA",
     buttonText: "EXPLORE SCENTS",
     link: "/fragrance?department=Fragrance",
     image: "/images/cover-5.jpeg",
@@ -70,7 +70,7 @@ const categoryCards = [
   {
     id: "leather",
     title: "Leather",
-    subtitle: "CLASSIC. DURABLE. TIMELESS.",
+    subtitle: "EVERYDAY HEIRLOOM",
     buttonText: "EXPLORE CRAFT",
     link: "/fragrance?department=Leather",
     image: "/images/cover-4.jpeg",
@@ -80,7 +80,7 @@ const categoryCards = [
   {
     id: "essentials",
     title: "Essentials",
-    subtitle: "EVERYDAY ITEMS FOR A BETTER YOU",
+    subtitle: "MEANT TO BE FELT",
     buttonText: "EXPLORE LUXURY",
     link: "/fragrance?department=Essentials",
     image: "/images/cover-3.jpeg",

@@ -44,13 +44,13 @@ export default function ShopHero({ signatureEditions, activeCategory, department
         return {
           tag: 'HERITAGE CRAFTZONE',
           title: 'LEATHER EMPIRE',
-          subtitle: 'Handcrafted from full-grain vegetable-tanned leather. Timeless wallets, executive briefcases, travel duffles, and durable accessories built to last a lifetime.',
+          subtitle: "Handcrafted from full-grain vegetable-tanned leather. Timeless wallets, executive briefcases, travel duffles, and durable accessories built to last a lifetime.",
         };
       case 'Essentials':
         return {
           tag: 'Home & Lifestyle Sanctuary',
           title: 'CURATED FINDS',
-          subtitle: 'Hand-poured pure soy wax candles, artisanal reed diffusers, insulated drinkware, and daily grooming essentials to elevate your spaces.',
+          subtitle: "Small bottle. Big presence. Gul's Car Diffusers fill your car with bold, premium fragrance that lasts for weeks and makes every journey unforgettable.",
         };
       case 'All':
         return {
@@ -61,7 +61,7 @@ export default function ShopHero({ signatureEditions, activeCategory, department
       case 'Fragrance':
       default:
         return {
-          tag: 'DECADES BY GUL&#39S',
+          tag: "DECADES BY GUL'S",
           title: 'SCENT EDITIONS',
           subtitle: 'Explore our artisanal repertoire of hand-formulated perfumes, masterfully blended with high-concentration oils for transcendent sillage and all-day projection.',
         };
