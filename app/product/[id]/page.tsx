@@ -61,6 +61,7 @@ export default async function ProductDetailsPage({ params }: ProductPageProps) {
         image: parsedImgs[0] || dbProduct.imageURL || '/images/placeholder-image.jpg',
         images: parsedImgs,
         department: dbProduct.department || 'Fragrance',
+        gender: dbProduct.gender || 'Unisex',
         stockQuantity: dbProduct.stockQuantity,
         category: dbProduct.category.slug,
         categoryTitle: dbProduct.category.name,
@@ -99,6 +100,7 @@ export default async function ProductDetailsPage({ params }: ProductPageProps) {
         image: parsedImgs[0] || dbProductByName.imageURL || '/images/placeholder-image.jpg',
         images: parsedImgs,
         department: dbProductByName.department || 'Fragrance',
+        gender: dbProductByName.gender || 'Unisex',
         stockQuantity: dbProductByName.stockQuantity,
         category: dbProductByName.category.slug,
         categoryTitle: dbProductByName.category.name,
@@ -123,6 +125,7 @@ export default async function ProductDetailsPage({ params }: ProductPageProps) {
           image: hardcoded.image,
           images: [hardcoded.image],
           department: 'Fragrance',
+          gender: 'Unisex',
           stockQuantity: 25,
           category: hardcoded.category,
           categoryTitle: coll ? coll.title : hardcoded.category,
@@ -208,10 +211,10 @@ export default async function ProductDetailsPage({ params }: ProductPageProps) {
               !
             </div>
             <h1 className="font-serif text-3xl md:text-4xl text-[#183629] mb-4">
-              Fragrance Not Found
+              Product Not Found
             </h1>
             <p className="font-sans text-[14px] text-[#8C7A5B] max-w-md mx-auto mb-8 leading-relaxed">
-              We couldn&apos;t find the specific fragrance you&apos;re looking for. It may have been archived or the link might be incorrect.
+              We couldn&apos;t find the specific item you&apos;re looking for. It may have been archived or the link might be incorrect.
             </p>
             <Link 
               href="/fragrance"

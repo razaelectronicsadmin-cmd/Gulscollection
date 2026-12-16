@@ -70,7 +70,7 @@ export default function VideoBentoGrid() {
             GOLDEN RULES
           </span>
           <h2 className="text-2xl md:text-4xl font-serif text-[#183629] font-bold uppercase tracking-wide">
-            DECADES BY GUL'S
+            DECADES BY GUL&apos;S
           </h2>
         </div>
 

@@ -43,7 +43,8 @@ export interface FormattedProduct {
   image: string;
   images?: string[];
   department?: string;
-  stockQuantity?: number; // Kept to avoid API breaking, but ignored in UI
+  gender?: string | null;
+  stockQuantity?: number;
   category: string;
   categoryTitle: string;
   topNote?: string | null;
@@ -82,12 +83,46 @@ export default function ProductDetailView({
 
   if (!product) return null;
 
+  const dept = product.department || "Fragrance";
   const currentDisplayImage = activeImage || product.image;
   const effectivePrice =
     product.promotion?.discountedPrice &&
     product.promotion.discountedPrice < product.price
       ? product.promotion.discountedPrice
       : product.price;
+
+  // Department-specific labels for specs & care/ingredients
+  const detailConfig =
+    dept === "Leather"
+      ? {
+          accordionTitle: "Craftsmanship & Specifications",
+          slot1Label: "Leather / Hide",
+          slot2Label: "Hardware & Lining",
+          slot3Label: "Dimensions / Fit",
+          notesAccordionTitle: "Care & Maintenance",
+          guaranteeBadge: "100% Authentic Leather Craft",
+        }
+      : dept === "Essentials"
+        ? {
+            accordionTitle: "Specifications & Details",
+            slot1Label: "Scent / Key Feature",
+            slot2Label: "Container / Build",
+            slot3Label: "Volume / Lasting",
+            notesAccordionTitle: "Ingredients & Usage",
+            guaranteeBadge: "100% Authentic Curated Essential",
+          }
+        : {
+            accordionTitle: "Fragrance Notes",
+            slot1Label: "Top Notes",
+            slot2Label: "Heart Notes",
+            slot3Label: "Base Notes",
+            notesAccordionTitle: "Ingredients",
+            guaranteeBadge: "100% Authentic Handcrafted",
+          };
+
+  const hasSpecDetails = Boolean(
+    product.topNote || product.heartNote || product.baseNote,
+  );
 
   const handleAddToCart = () => {
     addToCart(product.id.toString(), quantity, {
@@ -124,10 +159,10 @@ export default function ProductDetailView({
           </Link>
           <span>/</span>
           <Link
-            href={`/fragrance?department=${encodeURIComponent(product.department || "Fragrance")}`}
+            href={`/fragrance?department=${encodeURIComponent(dept)}`}
             className="hover:text-[#183629] transition-colors"
           >
-            {product.department || "Fragrance"}
+            {dept}
           </Link>
           <span>/</span>
           <span className="text-[#C9A66B] font-semibold">{product.name}</span>
@@ -143,7 +178,6 @@ export default function ProductDetailView({
           className="w-full lg:w-1/2 flex flex-col"
         >
           <div className="relative aspect-[4/5] w-full bg-transparent rounded-sm overflow-hidden border border-[#C9A66B]/25">
-            {/* Promotional Discount Badge */}
             {product.promotion && (
               <div className="absolute top-6 left-6 z-20 bg-[#C9A66B] text-[#183629] text-[11px] uppercase tracking-[0.2em] font-bold px-3 py-1.5 rounded-sm shadow-md">
                 {product.promotion.badge}
@@ -170,7 +204,6 @@ export default function ProductDetailView({
             />
           </div>
 
-          {/* Multiple Pictures Thumbnail Gallery */}
           {galleryImages.length > 1 && (
             <div className="flex items-center gap-3 mt-4 overflow-x-auto pb-2">
               {galleryImages.map((img, idx) => (
@@ -209,10 +242,21 @@ export default function ProductDetailView({
           transition={{ duration: 0.6, delay: 0.1 }}
           className="w-full lg:w-1/2 flex flex-col pt-2 lg:pt-8"
         >
-          {/* Header Info */}
-          <p className="text-[11px] uppercase tracking-[0.25em] font-bold text-[#8C7A5B] mb-3">
-            {product.categoryTitle}
-          </p>
+          {/* Header Info + Optional Gender */}
+          <div className="flex flex-wrap items-center gap-2.5 mb-3">
+            <p className="text-[11px] uppercase tracking-[0.25em] font-bold text-[#8C7A5B]">
+              {product.categoryTitle}
+            </p>
+            {product.gender && (
+              <>
+                <span className="text-[#C9A66B] text-xs">•</span>
+                <span className="text-[11px] uppercase tracking-[0.2em] font-semibold text-[#183629]">
+                  {product.gender}
+                </span>
+              </>
+            )}
+          </div>
+
           <div className="flex flex-wrap items-center gap-3 mb-2">
             <h1 className="text-4xl md:text-5xl font-serif text-[#183629] font-bold tracking-wide uppercase leading-tight">
               {product.name}
@@ -245,7 +289,7 @@ export default function ProductDetailView({
             {product.description}
           </p>
 
-          {/* Quantity & Add to Cart/View Cart Area - Always Available */}
+          {/* Quantity & Add to Cart / View Cart */}
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 mb-8 overflow-hidden">
             <div className="flex items-center justify-between border border-[#C9A66B]/40 rounded-sm w-full sm:w-1/3 px-5 py-3 bg-white">
               <button
@@ -262,7 +306,7 @@ export default function ProductDetailView({
               </span>
               <button
                 type="button"
-                onClick={() => setQuantity(Math.min(99, quantity + 1))} // Allows up to 99 items per order
+                onClick={() => setQuantity(Math.min(99, quantity + 1))}
                 className="text-[#8C7A5B] hover:text-[#183629] transition-colors p-1 cursor-pointer disabled:opacity-40"
                 aria-label="Increase quantity"
                 disabled={isAddedToCart}
@@ -272,8 +316,6 @@ export default function ProductDetailView({
             </div>
 
             <div className="flex-1 relative w-full h-[52px]">
-              {" "}
-              {/* Fixed height container for smooth sliding */}
               <AnimatePresence initial={false} mode="wait">
                 {!isAddedToCart ? (
                   <motion.div
@@ -356,8 +398,8 @@ export default function ProductDetailView({
 
             <div className="border-t border-[#C9A66B]/15 pt-2.5 flex flex-wrap items-center justify-between text-[11px] text-[#8C7A5B] gap-2">
               <span className="flex items-center gap-1">
-                <CheckCircle2 size={13} className="text-[#C9A66B]" /> 100%
-                Authentic Handcrafted
+                <CheckCircle2 size={13} className="text-[#C9A66B]" />{" "}
+                {detailConfig.guaranteeBadge}
               </span>
               <span className="flex items-center gap-1">
                 <CheckCircle2 size={13} className="text-[#C9A66B]" /> Nationwide
@@ -368,15 +410,14 @@ export default function ProductDetailView({
 
           {/* Accordions */}
           <div className="border-t border-[#C9A66B]/30">
-            {/* Fragrance Notes */}
-            {(product.topNote || product.heartNote || product.baseNote) && (
+            {hasSpecDetails && (
               <div className="border-b border-[#C9A66B]/30">
                 <button
                   onClick={() => toggleAccordion("notes")}
                   className="w-full py-5 flex items-center justify-between text-left focus:outline-none group cursor-pointer"
                 >
                   <span className="text-[11px] uppercase tracking-[0.2em] font-semibold text-[#183629] group-hover:text-[#C9A66B] transition-colors">
-                    Fragrance Notes
+                    {detailConfig.accordionTitle}
                   </span>
                   <ChevronDown
                     size={16}
@@ -400,7 +441,7 @@ export default function ProductDetailView({
                         {product.topNote && (
                           <div>
                             <p className="text-[12px] uppercase tracking-[0.2em] text-[#C9A66B] font-bold mb-1.5">
-                              Top Notes
+                              {detailConfig.slot1Label}
                             </p>
                             <p className="text-[13px] font-sans text-[#29251D]">
                               {product.topNote}
@@ -410,7 +451,7 @@ export default function ProductDetailView({
                         {product.heartNote && (
                           <div>
                             <p className="text-[12px] uppercase tracking-[0.2em] text-[#C9A66B] font-bold mb-1.5">
-                              Heart Notes
+                              {detailConfig.slot2Label}
                             </p>
                             <p className="text-[13px] font-sans text-[#29251D]">
                               {product.heartNote}
@@ -420,7 +461,7 @@ export default function ProductDetailView({
                         {product.baseNote && (
                           <div>
                             <p className="text-[12px] uppercase tracking-[0.2em] text-[#C9A66B] font-bold mb-1.5">
-                              Base Notes
+                              {detailConfig.slot3Label}
                             </p>
                             <p className="text-[13px] font-sans text-[#29251D]">
                               {product.baseNote}
@@ -434,7 +475,6 @@ export default function ProductDetailView({
               </div>
             )}
 
-            {/* Ingredients */}
             {product.ingredients && (
               <div className="border-b border-[#C9A66B]/30">
                 <button
@@ -442,7 +482,7 @@ export default function ProductDetailView({
                   className="w-full py-5 flex items-center justify-between text-left focus:outline-none group cursor-pointer"
                 >
                   <span className="text-[11px] uppercase tracking-[0.2em] font-semibold text-[#183629] group-hover:text-[#C9A66B] transition-colors">
-                    Ingredients
+                    {detailConfig.notesAccordionTitle}
                   </span>
                   <ChevronDown
                     size={16}
@@ -473,7 +513,7 @@ export default function ProductDetailView({
               </div>
             )}
 
-            {/* Shipping */}
+            {/* Shipping & Returns */}
             <div className="border-b border-[#C9A66B]/30">
               <button
                 onClick={() => toggleAccordion("delivery")}
@@ -518,8 +558,8 @@ export default function ProductDetailView({
                         </p>
                       )}
                       <p className="text-xs text-[#8C7A5B] pt-1">
-                        Due to the artisanal luxury nature of our collections,
-                        unsealed fragrances cannot be returned, but damaged or
+                        Due to the artisanal nature of our collections, used or
+                        unsealed items cannot be returned, but damaged or
                         defective shipments are promptly exchanged within 7
                         days.
                       </p>
