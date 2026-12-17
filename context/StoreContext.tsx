@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { products } from '@/lib/data';
+import { trackAddToCart } from '@/lib/meta-pixel';
 
 interface CartItem {
   id: string;
@@ -164,6 +165,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       : null;
 
     if (!itemData) return;
+
+    trackAddToCart({
+      id: itemData.id,
+      name: itemData.name,
+      price: Number(itemData.price),
+      quantity,
+      currency: 'PKR',
+    });
 
     setCart((prevCart) => {
       const existingItem = prevCart.find((item) => item.id === productId);

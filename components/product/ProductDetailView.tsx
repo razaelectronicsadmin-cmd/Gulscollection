@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
+import { trackViewContent } from "@/lib/meta-pixel";
 import Link from "next/link";
 import { motion, AnimatePresence } from "motion/react";
 import {
@@ -80,6 +81,26 @@ export default function ProductDetailView({
     "notes",
   );
   const [isAddedToCart, setIsAddedToCart] = useState(false);
+
+  const productId = product?.id;
+  const productName = product?.name;
+  const productPrice = product?.price;
+  const promoPrice = product?.promotion?.discountedPrice;
+  const productCategory = product?.categoryTitle || product?.category;
+
+  useEffect(() => {
+    if (productId === undefined || !productName || productPrice === undefined) return;
+    const priceToTrack =
+      promoPrice && promoPrice < productPrice ? promoPrice : productPrice;
+
+    trackViewContent({
+      id: productId,
+      name: productName,
+      price: Number(priceToTrack),
+      category: productCategory,
+      currency: "PKR",
+    });
+  }, [productId, productName, productPrice, promoPrice, productCategory]);
 
   if (!product) return null;
 

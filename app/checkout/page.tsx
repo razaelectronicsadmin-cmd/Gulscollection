@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'motion/react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { trackInitiateCheckout, trackPurchase } from '@/lib/meta-pixel';
 import {
   CheckCircle2, ShieldCheck, Truck, ArrowLeft,
   Tag, X, Loader2, Sparkles
@@ -83,6 +84,20 @@ export default function CheckoutPage() {
       })
       .catch((err) => console.error('Failed to load delivery settings:', err));
   }, []);
+
+  // Track InitiateCheckout once when cart has items
+  const hasTrackedCheckout = useRef(false);
+  useEffect(() => {
+    if (hasTrackedCheckout.current || cart.length === 0) return;
+    hasTrackedCheckout.current = true;
+
+    trackInitiateCheckout({
+      value: Number(cartTotal),
+      numItems: cart.reduce((sum, item) => sum + (item.quantity || 1), 0),
+      contentIds: cart.map((item) => item.id),
+      currency: 'PKR',
+    });
+  }, [cart, cartTotal]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -203,6 +218,13 @@ export default function CheckoutPage() {
 
       setPlacedOrderNumber(data.orderNumber);
       setPlacedOrderDetails(data);
+      trackPurchase({
+        value: Number(data.totalAmount ?? grandTotal),
+        numItems: cart.reduce((sum, item) => sum + (item.quantity || 1), 0),
+        contentIds: cart.map((item) => item.id),
+        orderId: data.orderNumber,
+        currency: 'PKR',
+      });
       placeOrder(formData);
       setIsSuccess(true);
       window.scrollTo(0, 0);
